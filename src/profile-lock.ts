@@ -9,11 +9,20 @@
  * ```
  *
  * Implemented as a sibling `<profileDir>.lock` file holding `{ pid,
- * createdAt }`. Stale locks (dead pid or age beyond `staleMs`) are reclaimed;
- * live locks throw {@link ProfileLockedError}.
+ * createdAt }`. Stale locks (dead pid, or age beyond `staleMs` measured from
+ * `createdAt` or, when that is unreadable, the lock file's mtime) are
+ * reclaimed; live locks throw {@link ProfileLockedError}.
  */
 
-import { closeSync, mkdirSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  closeSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname } from 'node:path'
 
 export class ProfileLockedError extends Error {
@@ -55,9 +64,19 @@ function readLockPid(lockPath: string): number | undefined {
 function readLockAgeMs(lockPath: string): number | undefined {
   try {
     const raw = JSON.parse(readFileSync(lockPath, 'utf8')) as { createdAt?: unknown }
-    if (typeof raw.createdAt !== 'string') return undefined
-    const age = Date.now() - Date.parse(raw.createdAt)
-    return Number.isFinite(age) ? age : undefined
+    if (typeof raw.createdAt === 'string') {
+      const age = Date.now() - Date.parse(raw.createdAt)
+      if (Number.isFinite(age)) return age
+    }
+  } catch {
+    // Unparseable lock content; fall through to the mtime fallback below.
+  }
+  // An empty, truncated, or NUL-filled lock carries no usable `createdAt`:
+  // the process that created it died between create and write, or the write
+  // was lost to an unclean shutdown. Age it from the file's own mtime so it
+  // still becomes stale, instead of locking the profile out forever.
+  try {
+    return Date.now() - statSync(lockPath).mtimeMs
   } catch {
     return undefined
   }

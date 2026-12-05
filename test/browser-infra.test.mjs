@@ -102,6 +102,47 @@ describe('profile lock', () => {
     lock.release()
     assert.equal(isProfileLocked(dir), false)
   })
+
+  it('reclaims an empty lock file once it is past the stale window', async () => {
+    const { utimesSync, writeFileSync } = await import('node:fs')
+    writeFileSync(lockPathFor(dir), '')
+    const stale = new Date(Date.now() - 10 * 60 * 1000)
+    utimesSync(lockPathFor(dir), stale, stale)
+    const lock = acquireProfileLock(dir)
+    lock.release()
+    assert.equal(isProfileLocked(dir), false)
+  })
+
+  it('refuses a freshly created empty lock file', async () => {
+    const { writeFileSync } = await import('node:fs')
+    // Creating the lock and writing its contents are two steps, so a
+    // concurrent acquirer can observe the empty file. It must not steal the
+    // profile from the acquirer that is still writing.
+    writeFileSync(lockPathFor(dir), '')
+    assert.throws(() => acquireProfileLock(dir), ProfileLockedError)
+  })
+
+  it('reclaims a lock whose contents were lost to an unclean shutdown', async () => {
+    const { utimesSync, writeFileSync } = await import('node:fs')
+    // Shutdown between create and flush leaves the file allocated but NUL
+    // filled; it carries neither a pid nor a createdAt.
+    writeFileSync(lockPathFor(dir), Buffer.alloc(176))
+    const stale = new Date(Date.now() - 60 * 60 * 1000)
+    utimesSync(lockPathFor(dir), stale, stale)
+    const lock = acquireProfileLock(dir)
+    lock.release()
+    assert.equal(isProfileLocked(dir), false)
+  })
+
+  it('honours staleMs when ageing an unreadable lock', async () => {
+    const { utimesSync, writeFileSync } = await import('node:fs')
+    writeFileSync(lockPathFor(dir), '')
+    assert.throws(() => acquireProfileLock(dir, { staleMs: 60 * 60 * 1000 }), ProfileLockedError)
+    const older = new Date(Date.now() - 5 * 1000)
+    utimesSync(lockPathFor(dir), older, older)
+    const lock = acquireProfileLock(dir, { staleMs: 1000 })
+    lock.release()
+  })
 })
 
 describe('persistent metadata store', () => {
