@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.25](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.24...pi-browser-use-v0.12.25) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** override vulnerable transitive cross-spawn, minimatch, ws ([#141](https://github.com/AndrewM-F/pi-browser-use/issues/141)) ([21e31fb](https://github.com/AndrewM-F/pi-browser-use/commit/21e31fb96f005076fa5ef93ad113be50d656dd9b))
+* **profile-lock:** reclaim unreadable stale locks by mtime ([#140](https://github.com/AndrewM-F/pi-browser-use/issues/140)) ([b0b9ef2](https://github.com/AndrewM-F/pi-browser-use/commit/b0b9ef206a25ff4c6d0c2b0d3bbd8e63a1e676b8))
+
 ## [0.12.24](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.23...pi-browser-use-v0.12.24) (2026-11-24)
 
 
