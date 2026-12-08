@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.26](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.25...pi-browser-use-v0.12.26) (2026-12-08)
+
+
+### Documentation
+
+* add CITATION.cff and align NOTICE with LICENSE ([#145](https://github.com/AndrewM-F/pi-browser-use/issues/145)) ([e3d419c](https://github.com/AndrewM-F/pi-browser-use/commit/e3d419c8a9277fa5a7b72781b136a68376199f53))
+
 ## [0.12.25](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.24...pi-browser-use-v0.12.25) (2026-12-05)
 
 
