@@ -15,7 +15,7 @@
   "bugs": {
     "url": "https://github.com/AndrewM-F/pi-browser-use/issues"
   },
-  "license": "MIT",
+  "license": "Apache-2.0",
   "author": "AndrewM-F",
   "repository": {
     "type": "git",
