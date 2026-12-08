@@ -20,6 +20,7 @@
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import { existsSync } from 'node:fs'
 import { once } from 'node:events'
+import { basename } from 'node:path'
 import { createServer } from 'node:net'
 import { setTimeout as delay } from 'node:timers/promises'
 
@@ -116,16 +117,26 @@ export function stripUserDataDirQuotes(command: string): string {
 }
 
 /**
- * Parse `ps -eo pid,command` output for Pi-managed Chromes on a profile
+ * Parse `ps -eo pid,command` output for Pi-managed browsers on a profile
  * root: processes carrying our user-data-dir AND the named-profile marker.
  * Pure (testable): the ps text is injected.
+ *
+ * `executablePath` (the configured alternative executable) narrows the
+ * match to that binary; without it the match falls back to known
+ * Chromium-based browser names.
  */
 export function findManagedChromePids(
   psOutput: string,
   userDataDir: string,
-  keepPid?: number
+  keepPid?: number,
+  executablePath?: string
 ): number[] {
   const pids: number[] = []
+  // When an alternative executable is configured, match its basename
+  // (e.g. "Brave Browser", "msedge") rather than a brand heuristic:
+  // that is the process we manage. Without one, fall back to the
+  // Chromium-based browser names Pi supports.
+  const executableName = executablePath ? basename(executablePath) : undefined
   // Windows PowerShell emits CRLF; a trailing `\r` would make the line regex
   // below fail to match, so split on either ending.
   for (const line of psOutput.split(/\r?\n/)) {
@@ -137,7 +148,14 @@ export function findManagedChromePids(
     // Chrome and Chromium use different binary names; Linux and macOS
     // Chromium installs (for example Arch's /usr/lib/chromium/chromium)
     // never carry "chrome" in their paths.
-    if (!/chrome|chromium/i.test(command)) continue
+    if (executableName) {
+      if (!command.includes(executableName)) continue
+    } else if (
+      !/chrome|chromium|brave|edge|msedge|arc|opera|vivaldi|yandex|thorium|librewolf|dia/i.test(
+        command
+      )
+    )
+      continue
     const wanted = `--user-data-dir=${userDataDir}`
     const hasDir =
       process.platform === 'win32'

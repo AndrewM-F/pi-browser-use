@@ -241,6 +241,28 @@ describe('chrome launcher helpers', () => {
     assert.deepEqual(findManagedChromePids(ps, '/tmp/pi'), [301, 302])
   })
 
+  it('recognizes alternative Chromium browsers (Brave, Edge, Arc)', async () => {
+    const { findManagedChromePids } = await import('../dist/chrome-launcher.js')
+    const ps = [
+      '  401 /Applications/Brave Browser.app/Contents/MacOS/Brave Browser --user-data-dir=/tmp/pi --profile-directory=pi-browser-use --remote-debugging-port=11111',
+      '  402 "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" --user-data-dir=/tmp/pi --profile-directory=pi-browser-use --remote-debugging-port=22222',
+      '  403 /Applications/Arc.app/Contents/MacOS/Arc --user-data-dir=/tmp/pi --profile-directory=pi-browser-use --remote-debugging-port=33333',
+      '  404 /usr/bin/some-daemon --user-data-dir=/tmp/pi --remote-debugging-port=44444',
+    ].join('\n')
+    assert.deepEqual(findManagedChromePids(ps, '/tmp/pi'), [401, 402, 403])
+  })
+
+  it('matches the configured executablePath exactly (alternative executable)', async () => {
+    const { findManagedChromePids } = await import('../dist/chrome-launcher.js')
+    const ps = [
+      '  501 /Applications/Brave Browser.app/Contents/MacOS/Brave Browser --user-data-dir=/tmp/pi --profile-directory=pi-browser-use --remote-debugging-port=11111',
+      '  502 /Applications/Google Chrome.app/Contents/MacOS/Google Chrome --user-data-dir=/tmp/pi --profile-directory=pi-browser-use --remote-debugging-port=22222',
+      '  503 /Applications/Brave Browser.app/Contents/MacOS/Brave Browser --user-data-dir=/tmp/other --remote-debugging-port=33333',
+    ].join('\n')
+    const exe = '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser'
+    assert.deepEqual(findManagedChromePids(ps, '/tmp/pi', undefined, exe), [501])
+  })
+
   it('matches a quoted --user-data-dir (Windows shells quote the path)', async () => {
     const { findManagedChromePids } = await import('../dist/chrome-launcher.js')
     const ps = [

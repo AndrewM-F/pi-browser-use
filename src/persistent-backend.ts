@@ -180,7 +180,14 @@ export class PersistentBackend {
     }
     let targets: number[] = []
     try {
-      targets = findManagedChromePids(run.ps(), profileDir, process.pid)
+      // Pass the configured executable so alternative browsers (Brave, Edge,
+      // Arc, ...) are recognized; otherwise the brand heuristic misses them.
+      targets = findManagedChromePids(
+        run.ps(),
+        profileDir,
+        process.pid,
+        this.options.config.executablePath
+      )
     } catch {
       return []
     }
