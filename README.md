@@ -190,4 +190,4 @@ On startup the default persistent profile is checked for accessibility. A root-o
 
 ## License
 
-MIT
+Apache-2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
