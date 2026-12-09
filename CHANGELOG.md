@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.27](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.26...pi-browser-use-v0.12.27) (2026-12-09)
+
+
+### Maintenance
+
+* retire the old handle and keep the community files where each forge reads them ([#148](https://github.com/AndrewM-F/pi-browser-use/issues/148)) ([1cf209f](https://github.com/AndrewM-F/pi-browser-use/commit/1cf209fe8df2eb4a11a1b76f3990f2e8271445e7))
+
 ## [0.12.26](https://github.com/AndrewM-F/pi-browser-use/compare/pi-browser-use-v0.12.25...pi-browser-use-v0.12.26) (2026-12-08)
 
 
